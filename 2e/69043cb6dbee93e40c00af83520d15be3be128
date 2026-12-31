@@ -1,0 +1,19 @@
+vercel.json
+  s_d2569064556e67::t_7cb7d44168bee7 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2e69043cb6dbee93e40c00af83520d15be3be128",
+  "prompts": {},
+  "sessions": {
+    "s_d2569064556e67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "131b3cbd-e94f-4bc4-9e69-73386b3b6687",
+        "model": "unknown"
+      },
+      "human_author": "unknown"
+    }
+  }
+}
