@@ -1,0 +1,19 @@
+README.md
+  s_d2569064556e67::t_b2392d3a275d4e 44-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "49e64b671bf0c3bcc5f82dac4ae5cf1a95f8de2a",
+  "prompts": {},
+  "sessions": {
+    "s_d2569064556e67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "131b3cbd-e94f-4bc4-9e69-73386b3b6687",
+        "model": "unknown"
+      },
+      "human_author": "unknown"
+    }
+  }
+}
