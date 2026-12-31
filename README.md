@@ -41,6 +41,15 @@ From the dashboard you can:
 - **Create recap:** tap runs to combine them, then make a video.
 - **Latest activity:** pick runs and make a single image in the card layout. You can choose the photo, colours, font, which parts show (title, run data, route map, elevation, heart rate, pace), and move or resize each part.
 
+## Share a card or video
+
+1. Open `garmin-runs-<year>/dashboard.html` and click **Latest activity**, or **Create recap** to pick several runs.
+2. Pick the runs and click **Generate single image** (a card) or **Generate video**.
+3. On the card, use the toolbar to change the photo, font, colours, and which parts show. Drag a part to move it, or drag its corner to resize it.
+4. Click **Download image** or the video's download link.
+
+Videos are recorded at 3 Mbps, so a 30-second video is about 10 MB.
+
 ## Privacy
 
 - The folder `garmin-runs-<year>/` holds your activities and GPS tracks, and `dashboard.html` embeds all of them. Do not share that folder or the HTML file.
