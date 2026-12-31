@@ -1,0 +1,19 @@
+make_dashboard.py
+  s_d2569064556e67::t_3ae3b75da26711 1324
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9c10180c6fc21cee6fd4ff234b224f29e3b70adc",
+  "prompts": {},
+  "sessions": {
+    "s_d2569064556e67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "131b3cbd-e94f-4bc4-9e69-73386b3b6687",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "unknown"
+    }
+  }
+}
