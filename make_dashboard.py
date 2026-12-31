@@ -1321,7 +1321,7 @@ function makeVideo() {
   $("status").textContent = "Recording…";
 
   const stream = canvas.captureStream(30);
-  const rec = new MediaRecorder(stream, { mimeType: pick.mime, videoBitsPerSecond: 6000000 });
+  const rec = new MediaRecorder(stream, { mimeType: pick.mime, videoBitsPerSecond: 3000000 });
   const chunks = [];
   rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
   rec.onstop = () => {
