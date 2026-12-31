@@ -1,0 +1,71 @@
+.gitignore
+  s_d2569064556e67::t_e2d6fc9912e9bb 1-10
+README.md
+  s_d2569064556e67::t_6fee350d415813 1-52
+export_runs.py
+  s_d2569064556e67::t_847f9292a1652c 1-196
+icons/lucide/LICENSE
+  s_d2569064556e67::t_15791c91294856 1-43
+icons/lucide/calendar-days.svg
+  s_d2569064556e67::t_f1174868473fb4 1-24
+icons/lucide/calendar-range.svg
+  s_d2569064556e67::t_6e2dc4a563a4ff 1-22
+icons/lucide/check.svg
+  s_d2569064556e67::t_ebc9265f8ffc22 1-15
+icons/lucide/chevron-down.svg
+  s_d2569064556e67::t_7996bb19469614 1-15
+icons/lucide/chevron-left.svg
+  s_d2569064556e67::t_68243bc566576d 1-15
+icons/lucide/film.svg
+  s_d2569064556e67::t_6ed03f557a18c0 1-22
+icons/lucide/flag-triangle-right.svg
+  s_d2569064556e67::t_1d52c5e9698481 1-15
+icons/lucide/footprints.svg
+  s_d2569064556e67::t_6776ca9973a76c 1-18
+icons/lucide/gauge.svg
+  s_d2569064556e67::t_cec9dd6ceda4d0 1-16
+icons/lucide/image.svg
+  s_d2569064556e67::t_92e7786b5deb38 1-17
+icons/lucide/layout-dashboard.svg
+  s_d2569064556e67::t_0e15d4a005a6d4 1-18
+icons/lucide/layout-grid.svg
+  s_d2569064556e67::t_4665f90c6926e5 1-18
+icons/lucide/map-pin.svg
+  s_d2569064556e67::t_7c59b2214d084c 1-16
+icons/lucide/palette.svg
+  s_d2569064556e67::t_9d9f84f7d04c92 1-19
+icons/lucide/person-running.svg
+  s_d2569064556e67::t_a528d75f57ba5b 1-18
+icons/lucide/rotate-ccw.svg
+  s_d2569064556e67::t_c1e428afb3fbe3 1-16
+icons/lucide/sparkles.svg
+  s_d2569064556e67::t_c9bf29f8e7bc17 1-18
+icons/lucide/square.svg
+  s_d2569064556e67::t_1d89ade998f1b2 1-15
+icons/lucide/timer.svg
+  s_d2569064556e67::t_123a7817fb65d4 1-17
+icons/lucide/type.svg
+  s_d2569064556e67::t_4e3c41a592ea72 1-17
+icons/lucide/x.svg
+  s_d2569064556e67::t_39137a3825992b 1-16
+make_dashboard.py
+  s_d2569064556e67::t_954c608263a232 2,4-6,16,21,74-75,167,192,385,394,564-565,1488-1493,1497-1499
+requirements.txt
+  s_d2569064556e67::t_609fc8970addc9 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1c23863f9119229455838b14fda59d6a3c9255cd",
+  "prompts": {},
+  "sessions": {
+    "s_d2569064556e67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "131b3cbd-e94f-4bc4-9e69-73386b3b6687",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "unknown"
+    }
+  }
+}
