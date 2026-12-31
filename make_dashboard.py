@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Build a local dashboard (dashboard.html) from the 2026 run export.
+"""Build a local dashboard (dashboard.html) from one year of run export.
 
-Reads garmin-runs-2026/runs_2026.csv and gps/*.gpx and writes one
+Usage: python make_dashboard.py --year 2026   (defaults to this year)
+
+Reads garmin-runs-<year>/runs_<year>.csv and gps/*.gpx and writes one
 self-contained HTML file with the data embedded. Open it in a browser.
 Nothing is uploaded anywhere.
 """
@@ -11,10 +13,12 @@ from __future__ import annotations
 import csv
 import json
 import re
+import argparse
 import bisect
 import io
 import xml.etree.ElementTree as ET
 import zipfile
+from datetime import date
 from pathlib import Path
 
 from fitparse import FitFile
@@ -67,7 +71,8 @@ def icon_svg(name: str, cls: str = "") -> str:
 
 CANVAS_ICONS = ["flag-triangle-right", "person-running", "timer"]
 
-EXPORT = Path("garmin-runs-2026")
+YEAR = date.today().year
+EXPORT = Path(f"garmin-runs-{YEAR}")
 MAX_POINTS = 300  # downsample each drawn route to this many points
 GPX_NS = "{http://www.topografix.com/GPX/1/1}"
 
@@ -159,7 +164,7 @@ def read_series(run_id: str):
 
 def load_runs() -> list[dict]:
     runs = []
-    with (EXPORT / "runs_2026.csv").open(encoding="utf-8") as f:
+    with (EXPORT / f"runs_{YEAR}.csv").open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
             run_id = row["activityId"]
             gpx = EXPORT / "gps" / f"{run_id}.gpx"
@@ -184,7 +189,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2026 in Running</title>
+<title>__YEAR__ in Running</title>
 <style>
   :root {
     --lime: #c8f03c;
@@ -377,7 +382,7 @@ HTML = """<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-  <h1>2026 IN RUNNING</h1>
+  <h1>__YEAR__ IN RUNNING</h1>
 
   <div class="card hero" id="heroCard" role="button" tabindex="0">
     <div class="label">__ICON:sparkles:li__ YEAR IN SPORT</div>
@@ -386,7 +391,7 @@ HTML = """<!DOCTYPE html>
         <span class="big mono" id="yearKm"></span><span class="unit">KM</span>
         <div class="sub" id="yearCount" style="margin-top:14px"></div>
       </div>
-      <div class="hero-year">2026</div>
+      <div class="hero-year">__YEAR__</div>
     </div>
   </div>
 
@@ -556,8 +561,8 @@ HTML = """<!DOCTYPE html>
 <script>
 const RUNS = __RUNS_JSON__;
 const LUCIDE = __LUCIDE_JSON__;
-const YEAR = 2026;
-const YEARS = [2026, 2025, 2024, 2023, 2022, 2021];
+const YEAR = __YEAR__;
+const YEARS = __YEARS__;
 const W = 1080, H = 2160;
 
 const $ = (id) => document.getElementById(id);
@@ -1480,10 +1485,18 @@ renderSwatches();
 
 
 def main() -> None:
+    global YEAR, EXPORT
+    parser = argparse.ArgumentParser(description="Build the running dashboard for one year.")
+    parser.add_argument("--year", type=int, default=date.today().year, help="year to show (default: this year)")
+    args = parser.parse_args()
+    YEAR = args.year
+    EXPORT = Path(f"garmin-runs-{YEAR}")
     runs = load_runs()
     payload = json.dumps(runs, ensure_ascii=False).replace("</", "<\\/")
     out = EXPORT / "dashboard.html"
-    page = HTML.replace("__RUNS_JSON__", payload)
+    years = [YEAR - i for i in range(6)]
+    page = HTML.replace("__YEAR__", str(YEAR)).replace("__YEARS__", json.dumps(years))
+    page = page.replace("__RUNS_JSON__", payload)
     page = page.replace("__LUCIDE_JSON__", json.dumps({n: lucide(n)[1] for n in CANVAS_ICONS}))
     page = re.sub(r"__ICON:([a-z0-9-]+)(?::([a-z0-9-]+))?__",
                   lambda m: icon_svg(m.group(1), m.group(2) or ""), page)

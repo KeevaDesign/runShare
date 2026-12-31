@@ -1,0 +1,10 @@
+# Your data: activities, GPS tracks, and the generated dashboard
+garmin-runs-*/
+garmin-export/
+*.zip
+*.log
+
+# Local environment and caches
+.venv/
+__pycache__/
+.DS_Store
