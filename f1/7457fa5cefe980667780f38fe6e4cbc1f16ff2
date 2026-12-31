@@ -1,0 +1,19 @@
+make_dashboard.py
+  s_d2569064556e67::t_d82dd4bfd98153 1494-1495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f17457fa5cefe980667780f38fe6e4cbc1f16ff2",
+  "prompts": {},
+  "sessions": {
+    "s_d2569064556e67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "131b3cbd-e94f-4bc4-9e69-73386b3b6687",
+        "model": "unknown"
+      },
+      "human_author": "unknown"
+    }
+  }
+}
