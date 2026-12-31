@@ -1484,26 +1484,120 @@ renderSwatches();
 """
 
 
+def fill(page: str, runs_js: str, year_js: str, years_js: str, year_text: str) -> str:
+    """Fill the page template. Code lines are replaced first, then the plain text tokens."""
+    page = page.replace("const RUNS = __RUNS_JSON__;", f"const RUNS = {runs_js};", 1)
+    page = page.replace("const YEAR = __YEAR__;", f"const YEAR = {year_js};", 1)
+    page = page.replace("const YEARS = __YEARS__;", f"const YEARS = {years_js};", 1)
+    page = page.replace("__YEAR__", year_text)
+    page = page.replace("__LUCIDE_JSON__", json.dumps({n: lucide(n)[1] for n in CANVAS_ICONS}))
+    return re.sub(r"__ICON:([a-z0-9-]+)(?::([a-z0-9-]+))?__",
+                  lambda m: icon_svg(m.group(1), m.group(2) or ""), page)
+
+
+# Shown on the hosted page until a dashboard-data.json file is dropped in.
+SITE_TOP = """<style>
+  body.needs-data > *:not(#dropzone) { display: none !important; }
+  #dropzone { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center;
+    justify-content: center; padding: 24px; background: #0b0d0c; color: #e8f0e8;
+    font: 16px/1.5 -apple-system, system-ui, sans-serif; text-align: center; }
+  #dropzone.over { background: #17201a; }
+  #dropzone h1 { font-size: 26px; margin: 0 0 12px; }
+  #dropzone p { max-width: 460px; margin: 0 auto 18px; color: #9fb3a3; }
+  #dropzone label { display: inline-block; padding: 10px 18px; border-radius: 999px;
+    background: #c6f432; color: #0b0d0c; font-weight: 600; cursor: pointer; }
+  #dropzone input { display: none; }
+</style>
+<script>document.body.classList.add('needs-data');</script>
+<div id="dropzone">
+  <div>
+    <h1>Running dashboard</h1>
+    <p>Drop your <code>dashboard-data.json</code> file here. It is read in this browser only and is never uploaded.</p>
+    <label>Choose file<input id="pick" type="file" accept=".json,application/json"></label>
+  </div>
+</div>
+"""
+
+SITE_BOTTOM = """<script>
+(function () {
+  const drop = document.getElementById('dropzone');
+  const pick = document.getElementById('pick');
+
+  function start(data) {
+    if (!data || !Array.isArray(data.runs) || !data.year || !Array.isArray(data.years)) {
+      alert('That file is not a dashboard-data.json from this tool.');
+      return;
+    }
+    window.__DASH__ = data;
+    const year = String(data.year);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(n => { if (n.nodeValue.includes('__YEAR__')) n.nodeValue = n.nodeValue.replaceAll('__YEAR__', year); });
+    document.title = document.title.replaceAll('__YEAR__', year);
+    drop.remove();
+    document.body.classList.remove('needs-data');
+    const app = document.createElement('script');
+    app.textContent = document.getElementById('app-src').textContent;
+    document.body.appendChild(app);
+  }
+
+  function readFile(file) {
+    if (!file) return;
+    file.text().then(t => start(JSON.parse(t))).catch(() => alert('Could not read that file.'));
+  }
+
+  pick.addEventListener('change', () => readFile(pick.files[0]));
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); readFile(e.dataTransfer.files[0]); });
+})();
+</script>
+"""
+
+
+def build_site() -> Path:
+    """Write site/index.html: the same dashboard with no data, which loads a dropped JSON file in the browser."""
+    page = fill(HTML, "window.__DASH__.runs", "window.__DASH__.year", "window.__DASH__.years", "__YEAR__")
+    head, rest = page.split("<script>", 1)
+    script, tail = rest.split("</script>", 1)
+    if "</script" in script or "<!--" in script:
+        raise SystemExit("Dashboard script contains text that would break the embedded copy.")
+    site = head + '<script type="text/plain" id="app-src">' + script + "</script>" + tail
+    site = re.sub(r"<body[^>]*>", lambda m: m.group(0) + "\n" + SITE_TOP, site, count=1)
+    site = site.replace("</body>", SITE_BOTTOM + "</body>", 1)
+    out = Path(__file__).resolve().parent / "site" / "index.html"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(site, encoding="utf-8")
+    return out
+
+
 def main() -> None:
     global YEAR, EXPORT
     parser = argparse.ArgumentParser(description="Build the running dashboard for one year.")
     parser.add_argument("--year", type=int, default=date.today().year, help="year to show (default: this year)")
+    parser.add_argument("--site", action="store_true",
+                        help="also write site/index.html, the hosted version that loads a dashboard-data.json file")
     args = parser.parse_args()
     YEAR = args.year
     EXPORT = Path(f"garmin-runs-{YEAR}")
     if not (EXPORT / f"runs_{YEAR}.csv").exists():
         raise SystemExit(f"No export for {YEAR} found in {EXPORT}/. Run: python export_runs.py --year {YEAR}")
     runs = load_runs()
+    years = [YEAR - i for i in range(6)]
+
     payload = json.dumps(runs, ensure_ascii=False).replace("</", "<\\/")
     out = EXPORT / "dashboard.html"
-    years = [YEAR - i for i in range(6)]
-    page = HTML.replace("__YEAR__", str(YEAR)).replace("__YEARS__", json.dumps(years))
-    page = page.replace("__RUNS_JSON__", payload)
-    page = page.replace("__LUCIDE_JSON__", json.dumps({n: lucide(n)[1] for n in CANVAS_ICONS}))
-    page = re.sub(r"__ICON:([a-z0-9-]+)(?::([a-z0-9-]+))?__",
-                  lambda m: icon_svg(m.group(1), m.group(2) or ""), page)
+    page = fill(HTML, payload, str(YEAR), json.dumps(years), str(YEAR))
     out.write_text(page, encoding="utf-8")
     print(f"Wrote {out.resolve()} ({len(runs)} runs)")
+
+    data = EXPORT / "dashboard-data.json"
+    data.write_text(json.dumps({"year": YEAR, "years": years, "runs": runs}, ensure_ascii=False), encoding="utf-8")
+    print(f"Wrote {data.resolve()} (drop this file on the hosted page)")
+
+    if args.site:
+        print(f"Wrote {build_site()}")
 
 
 if __name__ == "__main__":
