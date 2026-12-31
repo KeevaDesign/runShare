@@ -1,0 +1,24 @@
+make_dashboard.py
+  s_d2569064556e67::t_b64434a81832fa 1487-1574,1579-1580,1587-1588,1591,1595-1600
+  s_d2569064556e67::t_24d9e716ef3801 1601
+site/index.html
+  s_d2569064556e67::t_b64434a81832fa 1-1353
+README.md
+  s_d2569064556e67::t_877f0337b1d3e7 62-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a6c4aec93eccb986adf79db30a8a4c5b4ab7b13d",
+  "prompts": {},
+  "sessions": {
+    "s_d2569064556e67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "131b3cbd-e94f-4bc4-9e69-73386b3b6687",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "unknown"
+    }
+  }
+}
