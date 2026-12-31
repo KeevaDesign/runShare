@@ -1491,6 +1491,8 @@ def main() -> None:
     args = parser.parse_args()
     YEAR = args.year
     EXPORT = Path(f"garmin-runs-{YEAR}")
+    if not (EXPORT / f"runs_{YEAR}.csv").exists():
+        raise SystemExit(f"No export for {YEAR} found in {EXPORT}/. Run: python export_runs.py --year {YEAR}")
     runs = load_runs()
     payload = json.dumps(runs, ensure_ascii=False).replace("</", "<\\/")
     out = EXPORT / "dashboard.html"
