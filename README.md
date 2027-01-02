@@ -64,7 +64,9 @@ Videos are recorded at 3 Mbps, so a 30-second video is about 10 MB.
 
 `make_dashboard.py --site` also writes `site/index.html`, a copy of the dashboard with no data built in. It can be hosted as a static site (for example on Vercel with the root directory set to `site`). Each visitor then:
 
-1. Runs `export_runs.py` and `make_dashboard.py` on their own computer, which writes `garmin-runs-<year>/dashboard-data.json`.
-2. Drops that file on the hosted page.
+1. Requests their data export from Garmin, which arrives as a zip.
+2. Drops that zip on the hosted page.
 
-The file is read in the browser only. The page sends nothing to a server, and it never asks for a Garmin key. Keep `dashboard-data.json` private: it contains your GPS tracks.
+The zip is read in the browser only. The page sends nothing to a server and never asks for a Garmin key. The zip contains all of the person's Garmin health data, so keep it private.
+
+Anyone who prefers the terminal can run `zip_to_dashboard.py --export-dir <unzipped folder>` instead. It writes `garmin-runs-<latest year>/dashboard-data.json`, which the hosted page also accepts.

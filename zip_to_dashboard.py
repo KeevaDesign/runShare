@@ -3,9 +3,9 @@
 Request the export in Garmin Connect (Account > Export Your Data) and unzip it.
 Point this script at the folder that contains DI_CONNECT, for example:
 
-    .venv/bin/python zip_to_dashboard.py --year 2026 --export-dir path/to/unzipped_export
+    .venv/bin/python zip_to_dashboard.py --export-dir path/to/unzipped_export
 
-It writes garmin-runs-<year>/dashboard-data.json, the same file make_dashboard.py
+It includes every year in the export (add --year 2026 to limit it). It writes garmin-runs-<latest year>/dashboard-data.json, the same file make_dashboard.py
 writes, so the hosted page accepts it. No Garmin key is needed for this step.
 """
 
@@ -78,7 +78,7 @@ def fit_route(data: bytes) -> list[tuple[float, float, float | None]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build dashboard-data.json from a Garmin data export.")
-    parser.add_argument("--year", type=int, required=True, help="year to include")
+    parser.add_argument("--year", type=int, help="only this year (default: every year in the export)")
     parser.add_argument("--export-dir", type=Path, required=True, help="the unzipped Garmin export folder")
     parser.add_argument("--out", type=Path, help="output file (default: garmin-runs-<year>/dashboard-data.json)")
     args = parser.parse_args()
@@ -88,9 +88,12 @@ def main() -> None:
 
     summaries = [
         s for s in load_summaries(fitness_dir)
-        if s.get("activityType") in RUN_TYPES and local_time(s["startTimeLocal"]).year == args.year
+        if s.get("activityType") in RUN_TYPES
+        and (args.year is None or local_time(s["startTimeLocal"]).year == args.year)
     ]
-    print(f"{len(summaries)} running activities in {args.year}")
+    if not summaries:
+        raise SystemExit("No running activities found for that year.")
+    print(f"{len(summaries)} running activities")
 
     fit_index = index_fit_files(uploads_dir)
     starts = [entry[0] for entry in fit_index]
@@ -127,15 +130,18 @@ def main() -> None:
         })
 
     runs.sort(key=lambda r: r["start"], reverse=True)
-    years = [args.year - i for i in range(6)]
-    out = args.out or Path(f"garmin-runs-{args.year}") / "dashboard-data.json"
+    latest = int(runs[0]["date"][:4])
+    earliest = min(int(r["date"][:4]) for r in runs)
+    years = list(range(latest, earliest - 1, -1))   # every year in between, so gaps show as disabled
+    out = args.out or Path(f"garmin-runs-{latest}") / "dashboard-data.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"year": args.year, "years": years, "runs": runs}, ensure_ascii=False),
+    out.write_text(json.dumps({"year": latest, "years": years, "runs": runs}, ensure_ascii=False),
                    encoding="utf-8")
 
     total_km = sum(r["km"] for r in runs)
+    by_year = {y: sum(1 for r in runs if r["date"].startswith(str(y))) for y in years}
     print(f"Wrote {out.resolve()}")
-    print(f"  runs: {len(runs)}, total: {total_km:.1f} km")
+    print(f"  runs: {len(runs)}, total: {total_km:.1f} km, by year: {by_year}")
     print(f"  without a matching FIT file (no route): {no_fit}")
 
 

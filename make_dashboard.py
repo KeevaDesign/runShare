@@ -620,9 +620,10 @@ function routeSvg(routes, stroke = "#c8f03c", width = 3) {
 }
 
 // Overview cards
-const totalKm = sumKm(RUNS);
+const thisYearRuns = RUNS.filter(r => r.date.startsWith(String(YEAR)));
+const totalKm = sumKm(thisYearRuns);
 $("yearKm").textContent = fmtKm(totalKm);
-$("yearCount").textContent = `${RUNS.length} runs`;
+$("yearCount").textContent = `${thisYearRuns.length} runs`;
 
 const latest = RUNS[0];
 // Latest activity card: shows the newest run in the chosen period.
@@ -735,7 +736,7 @@ function yearRuns() { return RUNS.filter(r => r.date.startsWith(String(chosenYea
 
 function renderSheet() {
   $("yearChips").innerHTML = YEARS.map(y => {
-    const hasData = y === YEAR;   // only 2026 has an export
+    const hasData = RUNS.some(r => r.date.startsWith(String(y)));
     return `<button class="year ${y === chosenYear ? "active" : ""}" data-y="${y}" ${hasData ? "" : "disabled"}>${y}</button>`;
   }).join("");
   document.querySelectorAll(".year").forEach(b => {
@@ -1544,8 +1545,8 @@ SITE_TOP = """<style>
 <div id="dropzone">
   <div>
     <h1>Running dashboard</h1>
-    <p>Drop your <code>dashboard-data.json</code> file here. It is read in this browser only and is never uploaded.</p>
-    <label>Choose file<input id="pick" type="file" accept=".json,application/json"></label>
+    <p id="dropText">Drop your Garmin export (.zip) or <code>dashboard-data.json</code> here. It is read in this browser only and is never uploaded.</p>
+    <label>Choose file<input id="pick" type="file" accept=".zip,.json,application/zip,application/json"></label>
   </div>
 </div>
 """
@@ -1574,9 +1575,22 @@ SITE_BOTTOM = """<script>
     document.body.appendChild(app);
   }
 
-  function readFile(file) {
+  const dropText = document.getElementById('dropText');
+  const defaultText = dropText.textContent;
+  async function readFile(file) {
     if (!file) return;
-    file.text().then(t => start(JSON.parse(t))).catch(() => alert('Could not read that file.'));
+    try {
+      if (/\\.zip$/i.test(file.name)) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const data = await GarminConvert.convertGarminExport(bytes, { onProgress: (t) => { dropText.textContent = t; } });
+        start(data);
+      } else {
+        start(JSON.parse(await file.text()));
+      }
+    } catch (err) {
+      dropText.textContent = defaultText;
+      alert('Could not read that file. Use the zip Garmin emailed you, unchanged. (' + (err && err.message ? err.message : 'unknown error') + ')');
+    }
   }
 
   pick.addEventListener('change', () => readFile(pick.files[0]));
@@ -1597,7 +1611,13 @@ def build_site() -> Path:
         raise SystemExit("Dashboard script contains text that would break the embedded copy.")
     site = head + '<script type="text/plain" id="app-src">' + script + "</script>" + tail
     site = re.sub(r"<body[^>]*>", lambda m: m.group(0) + "\n" + SITE_TOP, site, count=1)
-    site = site.replace("</body>", SITE_BOTTOM + "</body>", 1)
+    here = Path(__file__).resolve().parent / "site_src"
+    vendor = (here / "vendor" / "fflate.js").read_text(encoding="utf-8")
+    convert = (here / "convert.js").read_text(encoding="utf-8")
+    for src in (vendor, convert):
+        if "</script" in src or "<!--" in src:
+            raise SystemExit("A site script contains text that would break the embedded copy.")
+    site = site.replace("</body>", "<script>" + vendor + "</script>\n<script>" + convert + "</script>\n" + SITE_BOTTOM + "</body>", 1)
     out = Path(__file__).resolve().parent / "site" / "index.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(site, encoding="utf-8")
@@ -1623,10 +1643,6 @@ def main() -> None:
     page = fill(HTML, payload, str(YEAR), json.dumps(years), str(YEAR))
     out.write_text(page, encoding="utf-8")
     print(f"Wrote {out.resolve()} ({len(runs)} runs)")
-
-    data = EXPORT / "dashboard-data.json"
-    data.write_text(json.dumps({"year": YEAR, "years": years, "runs": runs}, ensure_ascii=False), encoding="utf-8")
-    print(f"Wrote {data.resolve()} (drop this file on the hosted page)")
 
     if args.site:
         print(f"Wrote {build_site()}")
