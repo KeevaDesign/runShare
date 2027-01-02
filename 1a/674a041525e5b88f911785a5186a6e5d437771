@@ -1,0 +1,29 @@
+zip_to_dashboard.py
+  s_d2569064556e67::t_3a1a3405cad50d 123
+  s_d2569064556e67::t_bca6746fc0d457 1-122,124-143
+.gitignore
+  s_d2569064556e67::t_5a8723d664ba30 11-14
+make_dashboard.py
+  s_d2569064556e67::t_23debab7f9e3da 1382,1387,1391
+  s_d2569064556e67::t_9e86ebd42f9757 119-123
+  s_d2569064556e67::t_db87d236f1b0e5 1357-1377,1384-1386,1388
+site/index.html
+  s_d2569064556e67::t_23debab7f9e3da 1212,1217,1221
+  s_d2569064556e67::t_db87d236f1b0e5 1187-1207,1214-1216,1218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1a674a041525e5b88f911785a5186a6e5d437771",
+  "prompts": {},
+  "sessions": {
+    "s_d2569064556e67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "131b3cbd-e94f-4bc4-9e69-73386b3b6687",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "unknown"
+    }
+  }
+}
