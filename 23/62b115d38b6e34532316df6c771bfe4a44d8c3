@@ -1,0 +1,31 @@
+site/index.html
+  s_d2569064556e67::t_93f862a4e68542 138,149-150
+  s_d2569064556e67::t_0a92eaf45267cb 142-143
+  s_d2569064556e67::t_92f9d8b55daaf5 264
+  s_d2569064556e67::t_773fa4c41e4ab7 262
+  s_d2569064556e67::t_7d787a9fe57cb1 141
+  s_d2569064556e67::t_0afbac455c82f7 453,496,508
+make_dashboard.py
+  s_d2569064556e67::t_0afbac455c82f7 623,666,678
+  s_d2569064556e67::t_773fa4c41e4ab7 432
+  s_d2569064556e67::t_93f862a4e68542 329,340-341
+  s_d2569064556e67::t_7d787a9fe57cb1 332
+  s_d2569064556e67::t_0a92eaf45267cb 333-334
+  s_d2569064556e67::t_92f9d8b55daaf5 434
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2362b115d38b6e34532316df6c771bfe4a44d8c3",
+  "prompts": {},
+  "sessions": {
+    "s_d2569064556e67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "131b3cbd-e94f-4bc4-9e69-73386b3b6687",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "unknown"
+    }
+  }
+}
