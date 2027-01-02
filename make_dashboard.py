@@ -326,17 +326,19 @@ HTML = """<!DOCTYPE html>
   #preview { align-items: stretch; background: #000; }
   #preview.open { display: flex; }
   .pv {
-    width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 16px 24px;
+    width: 100%; max-width: 760px; margin: 0 auto; padding: 2px 16px 24px;
     display: flex; flex-direction: column; gap: 14px; overflow: auto;
   }
-  .pv-top { display: flex; align-items: center; justify-content: space-between; }
+  /* The back button's top edge lines up with the top edge of the preview frame. */
+  .pv-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: -66px; }
+  .pv-top .close { margin-top: 56px; }
   .pv > * { flex-shrink: 0; }
   .pv canvas {
     width: min(100%, calc(64vh / 2)); height: auto; display: block; margin: 0 auto;
     border-radius: 22px; background: #111;
   }
-  .pv-actions { display: flex; gap: 12px; }
-  .pv-actions .go { font-size: 17px; }
+  .pv-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .pv-actions .go { font-size: 17px; flex: 0 0 100%; }
   .ghost {
     background: #151515; border: 1.5px solid #333; color: #ddd; border-radius: 18px;
     padding: 18px 20px; font-size: 16px; cursor: pointer; font-weight: 700;
@@ -410,7 +412,6 @@ HTML = """<!DOCTYPE html>
       <span id="recapChev" class="chev" style="margin-left:auto; color:var(--lime); transition: transform .2s">__ICON:chevron-down__</span>
     </div>
     <div id="recapBody" hidden>
-    <div class="recap-preview" id="recapPreview"></div>
     <div class="recap-stats" id="recapStats"></div>
     <div class="tools" id="filterChips">
       <button class="pill on" data-f="all">All runs</button>
@@ -428,20 +429,14 @@ HTML = """<!DOCTYPE html>
   <div class="card">
     <div class="head" id="latestHead" style="cursor:pointer">
       <div class="latest" style="flex:1">
-        <div class="thumbbox" id="latestThumb"></div>
+        <div class="icon">__ICON:image__</div>
         <div style="flex:1; min-width:0">
-          <div class="label">LATEST ACTIVITY</div>
-          <div class="sub" id="latestDate"></div>
-          <div style="margin-top:12px">
-            <span class="mono" style="font-size:36px" id="latestKm"></span><span class="unit">KM</span>
-            <span class="muted" style="margin-left:12px" id="latestTime"></span>
-          </div>
+          <div class="label">CREATE RUN IMAGE</div>
         </div>
       </div>
       <span id="latestChev" class="chev" style="color:var(--lime); transition: transform .2s; align-self:flex-start">__ICON:chevron-down__</span>
     </div>
     <div id="latestBody" hidden>
-      <div class="recap-preview" id="latestPickPreview"></div>
       <div class="recap-stats" id="latestPickStats"></div>
       <div class="tools" id="latestChips">
         <button class="pill on" data-f="all">All runs</button>
@@ -456,25 +451,6 @@ HTML = """<!DOCTYPE html>
     </div>
   </div>
 
-  <div class="grid2">
-    <div class="card stat">
-      <div class="stathead">
-        <div class="ico">__ICON:calendar-days__</div>
-        <div class="label">WEEKLY</div>
-      </div>
-      <div style="margin-top:20px"><span class="big mono" id="weekKm"></span><span class="unit">KM</span></div>
-      <div class="foot"><span id="weekCount"></span></div>
-    </div>
-    <div class="card stat">
-      <div class="stathead">
-        <div class="ico">__ICON:calendar-range__</div>
-        <div class="label">MONTHLY</div>
-      </div>
-      <div style="margin-top:20px"><span class="big mono" id="monthKm"></span><span class="unit">KM</span></div>
-      <div class="foot"><span id="monthCount"></span></div>
-    </div>
-  </div>
-  <div class="muted" style="font-size:13px; margin-top:16px; text-align:center" id="footNote"></div>
 </div>
 
 <!-- Choose activities (bottom sheet) -->
@@ -513,8 +489,6 @@ HTML = """<!DOCTYPE html>
   <div class="pv">
     <div class="pv-top">
       <button class="close" id="pvBack" aria-label="Back">__ICON:chevron-left__</button>
-      <div class="label" id="pvTitle">YEAR IN SPORT</div>
-      <div style="width:52px"></div>
     </div>
     <canvas id="canvas" width="1080" height="2160"></canvas>
     <div class="panel" id="panelPhoto" hidden>
@@ -627,14 +601,6 @@ $("yearCount").textContent = `${thisYearRuns.length} runs`;
 
 const latest = RUNS[0];
 // Latest activity card: shows the newest run in the chosen period.
-function renderLatest() {
-  const run = RUNS[0];
-  if (!run) return;
-  $("latestThumb").innerHTML = routeSvg([run.route]);
-  $("latestDate").textContent = run.start.replace("T", " ");
-  $("latestKm").textContent = fmtKm(run.km);
-  $("latestTime").textContent = `${fmtTime(run.seconds)} · ${pace(run.km, run.seconds)}`;
-}
 $("latestHead").onclick = () => {
   const body = $("latestBody");
   body.hidden = !body.hidden;
@@ -644,11 +610,6 @@ $("latestHead").onclick = () => {
 const today = latest ? dayOf(latest.date) : new Date();
 const weekRuns = RUNS.filter(r => sameWeek(dayOf(r.date), today));
 const monthRuns = RUNS.filter(r => sameMonth(dayOf(r.date), today));
-$("weekKm").textContent = fmtKm(sumKm(weekRuns));
-$("weekCount").textContent = `${weekRuns.length} ${runWord(weekRuns.length)}`;
-$("monthKm").textContent = fmtKm(sumKm(monthRuns));
-$("monthCount").textContent = `${monthRuns.length} ${runWord(monthRuns.length)}`;
-$("footNote").textContent = `Weekly and monthly use the week and month of the latest run (${today.toLocaleString("en", { month: "long" })} ${today.getFullYear()}).`;
 
 // Route pickers: CREATE RECAP and LATEST ACTIVITY share the same selection UI.
 const PREVIEW_COUNT = 10;
@@ -659,9 +620,7 @@ function makePicker(cfg) {
   const grid = $(cfg.grid);
   function render() {
     const picked = RUNS.filter(r => set.has(r.id));
-    $(cfg.preview).innerHTML = picked.length
-      ? routeSvg(picked.map(r => r.route), "#c8f03c", 1.6)
-      : `<div class="empty" style="text-align:center;padding-top:70px">${cfg.empty}</div>`;
+
     const km = sumKm(picked), secs = picked.reduce((s, r) => s + r.seconds, 0);
     $(cfg.stats).innerHTML = picked.length
       ? `<div><span class="mono" style="font-size:28px">${fmtKm(km)}</span><span class="unit">KM</span></div>
@@ -704,9 +663,8 @@ function makePicker(cfg) {
 }
 
 const recapPicker = makePicker({
-  preview: "recapPreview", stats: "recapStats", chips: "filterChips", grid: "routeGrid",
+  stats: "recapStats", chips: "filterChips", grid: "routeGrid",
   selectAll: "selectAll", clearAll: "clearAll", toggle: "toggleAll", go: "genRecap",
-  empty: "Tap runs below to build a recap",
 });
 const recap = recapPicker.set;
 recapPicker.renderGrid();
@@ -717,11 +675,9 @@ $("recapHead").onclick = () => {
 };
 
 const latestPicker = makePicker({
-  preview: "latestPickPreview", stats: "latestPickStats", chips: "latestChips", grid: "latestGrid",
+  stats: "latestPickStats", chips: "latestChips", grid: "latestGrid",
   selectAll: "latestSelectAll", clearAll: "latestClearAll", toggle: "latestToggleAll", go: "latestImage",
-  empty: "Tap runs below to build a single image",
 });
-renderLatest();
 latestPicker.renderGrid();
 // Single image: open the video layout with the chosen runs held still.
 $("latestImage").onclick = () => {
@@ -1285,7 +1241,6 @@ function openPreview(source = selected, title = "YEAR IN SPORT", still = false) 
   $("status").textContent = "";
   $("makeVideo").disabled = !scene.n;
   $("makeVideo").textContent = staticMs !== null ? "Download image" : "Generate video";
-  $("pvTitle").textContent = staticMs !== null ? "Share Run" : "YEAR IN SPORT";
   $("iconWidget").style.display = staticMs !== null ? "" : "none";
   if (staticMs === null && openPanel === "widget") setPanel("widget");
   $("replay").style.display = staticMs !== null ? "none" : "";
