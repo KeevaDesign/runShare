@@ -8,3 +8,7 @@ garmin-export/
 .venv/
 __pycache__/
 .DS_Store
+
+# Garmin account export (health data) and Vercel deploy metadata
+garmin_data/
+.vercel/

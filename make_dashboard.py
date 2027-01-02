@@ -116,6 +116,11 @@ def read_series(run_id: str):
         if name is None:
             return None
         data = z.read(name)
+    return series_from_fit(data)
+
+
+def series_from_fit(data: bytes):
+    """Same as read_series, for FIT bytes already read from a zip."""
     recs = []  # (distance m, time s, altitude, heart rate)
     for msg in FitFile(io.BytesIO(data)).get_messages("record"):
         v = {f.name: f.value for f in msg}
@@ -1349,14 +1354,41 @@ function makeVideo() {
   requestAnimationFrame(step);
 }
 // Download the still frame as a PNG (single-image mode).
+function showImageForSave(blob) {
+  // iPhone can't save a web-made file straight to Photos, but it can save a picture
+  // that is shown on the page: long-press the image and choose Save to Photos.
+  const url = URL.createObjectURL(blob);
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;z-index:10000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
+  const img = document.createElement("img");
+  img.src = url;
+  img.style.cssText = "max-width:100%;max-height:calc(100% - 120px);object-fit:contain;-webkit-touch-callout:default";
+  const hint = document.createElement("div");
+  hint.textContent = "Press and hold the image, then choose Save to Photos.";
+  hint.style.cssText = "color:#e8f0e8;font:15px/1.4 -apple-system,system-ui,sans-serif;text-align:center;margin:12px 0";
+  const close = document.createElement("button");
+  close.textContent = "Done";
+  close.style.cssText = "padding:10px 24px;border-radius:999px;border:0;background:#c6f432;color:#0b0d0c;font:600 16px -apple-system,system-ui,sans-serif";
+  close.onclick = () => { box.remove(); URL.revokeObjectURL(url); };
+  box.append(img, hint, close);
+  document.body.appendChild(box);
+  $("status").textContent = "Press and hold the image to save it to Photos.";
+}
+
 function saveImage() {
   const off = document.createElement("canvas");
   off.width = W; off.height = SINGLE_H;
   drawSingle(off.getContext("2d"), scene, false);
+  const name = `run-${scene.steps[0].run.date.slice(0, 10)}.png`;
   off.toBlob((blob) => {
+    if (matchMedia("(pointer: coarse)").matches) {   // phone or tablet
+      showImageForSave(blob);
+      return;
+    }
+    // Desktop: download the file.
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `run-${scene.steps[0].run.date.slice(0, 10)}.png`;
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     $("status").textContent = "Image saved.";
