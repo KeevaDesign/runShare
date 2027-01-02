@@ -1551,55 +1551,7 @@ SITE_TOP = """<style>
 </div>
 """
 
-SITE_BOTTOM = """<script>
-(function () {
-  const drop = document.getElementById('dropzone');
-  const pick = document.getElementById('pick');
-
-  function start(data) {
-    if (!data || !Array.isArray(data.runs) || !data.year || !Array.isArray(data.years)) {
-      alert('That file is not a dashboard-data.json from this tool.');
-      return;
-    }
-    window.__DASH__ = data;
-    const year = String(data.year);
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(n => { if (n.nodeValue.includes('__YEAR__')) n.nodeValue = n.nodeValue.replaceAll('__YEAR__', year); });
-    document.title = document.title.replaceAll('__YEAR__', year);
-    drop.remove();
-    document.body.classList.remove('needs-data');
-    const app = document.createElement('script');
-    app.textContent = document.getElementById('app-src').textContent;
-    document.body.appendChild(app);
-  }
-
-  const dropText = document.getElementById('dropText');
-  const defaultText = dropText.textContent;
-  async function readFile(file) {
-    if (!file) return;
-    try {
-      if (/\\.zip$/i.test(file.name)) {
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        const data = await GarminConvert.convertGarminExport(bytes, { onProgress: (t) => { dropText.textContent = t; } });
-        start(data);
-      } else {
-        start(JSON.parse(await file.text()));
-      }
-    } catch (err) {
-      dropText.textContent = defaultText;
-      alert('Could not read that file. Use the zip Garmin emailed you, unchanged. (' + (err && err.message ? err.message : 'unknown error') + ')');
-    }
-  }
-
-  pick.addEventListener('change', () => readFile(pick.files[0]));
-  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); readFile(e.dataTransfer.files[0]); });
-})();
-</script>
-"""
+SITE_BOTTOM = ""   # the loader script is embedded from site_src/loader.js by build_site()
 
 
 def build_site() -> Path:
@@ -1617,7 +1569,10 @@ def build_site() -> Path:
     for src in (vendor, convert):
         if "</script" in src or "<!--" in src:
             raise SystemExit("A site script contains text that would break the embedded copy.")
-    site = site.replace("</body>", "<script>" + vendor + "</script>\n<script>" + convert + "</script>\n" + SITE_BOTTOM + "</body>", 1)
+        loader = (here / "loader.js").read_text(encoding="utf-8")
+    if "</script" in loader or "<!--" in loader:
+        raise SystemExit("The loader script contains text that would break the embedded copy.")
+    site = site.replace("</body>", "<script>" + vendor + "</script>\n<script>" + convert + "</script>\n<script>" + loader + "</script>\n" + SITE_BOTTOM + "</body>", 1)
     out = Path(__file__).resolve().parent / "site" / "index.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(site, encoding="utf-8")
